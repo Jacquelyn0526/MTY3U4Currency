@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>世界货币互动学习系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: #121212;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: #ffffff;
+            padding-bottom: 50px;
+            overflow-x: hidden;
+        }
+
+        /* TAB 导航栏 */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            background-color: #1f1f1f;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #888;
+            padding: 22px 60px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #d4af37;
+            border-bottom: 4px solid #d4af37;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            width: 100%;
+            max-width: 1300px;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* 顶部大标题栏 */
+        .title-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 10px 0 20px 0;
+        }
+
+        h1 {
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-align: center;
+            font-size: 2.2rem;
+            color: #e5e5e5;
+        }
+
+        /* 🔊 语音按钮样式 */
+        .audio-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #2a2a2a;
+            color: #d4af37;
+            border: 2px solid #444;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+        
+        .audio-btn:active, .audio-btn.speaking {
+            background: #d4af37;
+            color: #000;
+            border-color: #fff;
+            transform: scale(1.1);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+
+        /* TAB 1: 超大并排展示框 */
+        .slider-container {
+            position: relative;
+            width: 1200px;
+            height: 750px;
+            background-color: #1a1a1a;
+            border: 3px solid #3a3a3a;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+            display: flex;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            padding: 25px;
+            gap: 25px;
+            background: #1e1e1e;
+        }
+
+        .slide-cover {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #15292a, #071315);
+            border: 6px double #d4af37;
+        }
+
+        .slide-cover h2 {
+            font-size: 4.5rem;
+            color: #d4af37;
+            margin-bottom: 25px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.6);
+        }
+
+        .card-half {
+            flex: 1;
+            background-color: #161616;
+            border-radius: 12px;
+            border: 2px solid #2d2d2d;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .currency-img {
+            width: 100%;
+            height: 85%;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.6));
+            image-rendering: -webkit-optimize-contrast;
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+
+        .currency-img:active {
+            transform: scale(0.98);
+        }
+
+        .coin-style {
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.7));
+            max-height: 80%;
+        }
+
+        .label-bar {
+            background-color: #262626;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 0;
+            border-radius: 6px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #d4af37;
+            border: 1px solid #333;
+        }
+
+        .label-bar .audio-btn {
+            width: 38px;
+            height: 38px;
+            font-size: 1.1rem;
+        }
+
+        /* 控制按钮 */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 50px;
+        }
+
+        button.action-btn {
+            background-color: #262626;
+            color: #fff;
+            border: 2px solid #444;
+            padding: 18px 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        button.action-btn:hover, button.action-btn:active {
+            background-color: #d4af37;
+            color: #000;
+            border-color: #d4af37;
+            font-weight: bold;
+        }
+
+        /* 全屏放大浮层 */
+        .viewer-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+
+        .viewer-overlay img {
+            max-width: 95%;
+            max-height: 90vh;
+            object-fit: contain;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            border: 1px solid #333;
+        }
+
+        .viewer-tip {
+            position: absolute;
+            bottom: 30px;
+            background: rgba(0,0,0,0.6);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            color: #aaa;
+        }
+
+        /* TAB 2: 评估练习样式 */
+        .game-container {
+            background-color: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 30px;
+            width: 100%;
+            max-width: 1200px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+
+        .game-status {
+            text-align: center;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            color: #ccc;
+        }
+        .game-status span { color: #d4af37; font-weight: bold; }
+
+        .matching-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1.2fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .column-title {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .game-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .game-item {
+            background-color: #222;
+            border: 3px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 170px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .game-item img {
+            max-width: 100%;
+            max-height: 140px;
+            object-fit: contain;
+            pointer-events: none; 
+        }
+
+        .name-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .game-item .text-label {
+            font-size: 1.6rem;
+            font-weight: bold;
+        }
+
+        .game-item .audio-btn {
+            width: 40px;
+            height: 40px;
+            font-size: 1.1rem;
+            margin-left: 0;
+        }
+
+        .game-item.selected {
+            border-color: #d4af37;
+            background-color: rgba(212, 175, 55, 0.25);
+        }
+
+        .game-item.matched {
+            border-color: #2ec4b6;
+            background-color: rgba(46, 196, 182, 0.15);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .game-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hint { font-size: 1.2rem; color: #aaa; text-align: center; }
+
+        #nextRoundBtn {
+            background-color: #2ec4b6;
+            color: #fff;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 4px 20px rgba(46,196,182,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 TABS -->
+    <nav class="nav-tabs">
+        <button class="tab-btn active" id="btn-album-tab">📖 巨幕细节展示</button>
+        <button class="tab-btn" id="btn-game-tab">🎮 细节配对练习</button>
+    </nav>
+
+    <!-- ==================== TAB 1: 画册部分 ==================== -->
+    <div id="album-tab" class="tab-content active">
+        <div class="title-wrapper">
+            <h1 id="title-album">世界货币巨幕展示</h1>
+            <button class="audio-btn" onclick="speakTextWithAnim('世界货币巨幕展示', this)">🔊</button>
+        </div>
+        
+        <div class="slider-container">
+            <div class="slider-wrapper" id="sliderWrapper">
+                
+                <!-- 封面 -->
+                <div class="slide-cover">
+                    <h2>WORLD CURRENCY</h2>
+                    <p style="color: #d4af37; font-size: 1.8rem;">
+                        大屏高精细节多媒体语音版
+                        <button class="audio-btn" onclick="speakTextWithAnim('大屏高精细节多媒体语音版', this)">🔊</button>
+                    </p>
+                </div>
+
+                <!-- 各国展示卡片 - 纯中文配置 -->
+                <div class="slide" data-cname="澳大利亚">
+                    <div class="card-half"><img class="currency-img" src="australia.png" draggable="false"><div class="label-bar"><span>澳大利亚 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('澳大利亚纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="australiac.jpg" draggable="false"><div class="label-bar"><span>澳大利亚 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('澳大利亚硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="汶莱">
+                    <div class="card-half"><img class="currency-img" src="brunei.png" draggable="false"><div class="label-bar"><span>汶莱 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('汶莱纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="bruneic.png" draggable="false"><div class="label-bar"><span>汶莱 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('汶莱硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="柬埔寨">
+                    <div class="card-half"><img class="currency-img" src="cambodia.png" draggable="false"><div class="label-bar"><span>柬埔寨 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('柬埔寨纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="cambodiac.png" draggable="false"><div class="label-bar"><span>柬埔寨 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('柬埔寨硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="中国">
+                    <div class="card-half"><img class="currency-img" src="china.png" draggable="false"><div class="label-bar"><span>中国 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('中国纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="chinac.png" draggable="false"><div class="label-bar"><span>中国 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('中国硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="印度尼西亚">
+                    <div class="card-half"><img class="currency-img" src="indonesia.png" draggable="false"><div class="label-bar"><span>印尼 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('印尼纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="indonesiac.png" draggable="false"><div class="label-bar"><span>印尼 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('印尼硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="日本">
+                    <div class="card-half"><img class="currency-img" src="japan.png" draggable="false"><div class="label-bar"><span>日本 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('日本纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="japan.png" draggable="false"><div class="label-bar"><span>日本 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('日本硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="老挝">
+                    <div class="card-half"><img class="currency-img" src="laos.png" draggable="false"><div class="label-bar"><span>老挝 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('老挝纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="laosc.png" draggable="false"><div class="label-bar"><span>老挝 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('老挝硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="马来西亚">
+                    <div class="card-half"><img class="currency-img" src="malaysia.png" draggable="false"><div class="label-bar"><span>马来西亚 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('马来西亚纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="malaysiac.png" draggable="false"><div class="label-bar"><span>马来西亚 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('马来西亚硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="缅甸">
+                    <div class="card-half"><img class="currency-img" src="myanmar.png" draggable="false"><div class="label-bar"><span>缅甸 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('缅甸纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="myanmarc.png" draggable="false"><div class="label-bar"><span>缅甸 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('缅甸硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="菲律宾">
+                    <div class="card-half"><img class="currency-img" src="philippines.png" draggable="false"><div class="label-bar"><span>菲律宾 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('菲律宾纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="philippinesc.jpg" draggable="false"><div class="label-bar"><span>菲律宾 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('菲律宾硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="新加坡">
+                    <div class="card-half"><img class="currency-img" src="singapore.png" draggable="false"><div class="label-bar"><span>新加坡 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('新加坡纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="singaporec.png" draggable="false"><div class="label-bar"><span>新加坡 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('新加坡硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="泰国">
+                    <div class="card-half"><img class="currency-img" src="thailand.png" draggable="false"><div class="label-bar"><span>泰国 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('泰国纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="thailandc.png" draggable="false"><div class="label-bar"><span>泰国 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('泰国硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="英国">
+                    <div class="card-half"><img class="currency-img" src="uk.png" draggable="false"><div class="label-bar"><span>英国 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('英国纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="ukc.png" draggable="false"><div class="label-bar"><span>英国 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('英国硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="美国">
+                    <div class="card-half"><img class="currency-img" src="us.png" draggable="false"><div class="label-bar"><span>美国 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('美国纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="usc.png" draggable="false"><div class="label-bar"><span>美国 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('美国硬币', this)">🔊</button></div></div>
+                </div>
+                <div class="slide" data-cname="越南">
+                    <div class="card-half"><img class="currency-img" src="vietnam.png" draggable="false"><div class="label-bar"><span>越南 · 纸币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('越南纸币', this)">🔊</button></div></div>
+                    <div class="card-half"><img class="currency-img coin-style" src="vietnamc.jpg" draggable="false"><div class="label-bar"><span>越南 · 硬币</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('越南硬币', this)">🔊</button></div></div>
+                </div>
+
+            </div>
+        </div>
+        <div class="controls">
+            <button class="action-btn" id="prevBtn">⬅ 上一页</button>
+            <button class="action-btn" id="nextBtn">下一页 ➡</button>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 2: 配对评估部分 ==================== -->
+    <div id="game-tab" class="tab-content">
+        <div class="title-wrapper">
+            <h1 id="title-game">大屏触控细节配对</h1>
+            <button class="audio-btn" onclick="speakTextWithAnim('大屏触控细节配对', this)">🔊</button>
+        </div>
+
+        <div class="game-container">
+            <div class="game-status">
+                闯关进度：已成功连对 <span id="matchCount">0</span> / 3 组
+            </div>
+
+            <div class="matching-grid">
+                <div>
+                    <div class="column-title">1. 纸币</div>
+                    <div class="game-column" id="noteColumn"></div>
+                </div>
+                <div>
+                    <div class="column-title">2. 国家名称</div>
+                    <div class="game-column" id="nameColumn"></div>
+                </div>
+                <div>
+                    <div class="column-title">3. 硬币</div>
+                    <div class="game-column" id="coinColumn"></div>
+                </div>
+            </div>
+
+            <div class="game-footer">
+                <div class="hint">💡 玩法：请在白板上选出匹配的一套【纸币 + 国家 + 硬币】，可以点击🔊按钮听纯正中文发音。</div>
+                <button id="nextRoundBtn">🎉 通关！换一组继续挑战</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全屏细节放大浮层 -->
+    <div id="viewerOverlay" class="viewer-overlay">
+        <img id="viewerImg" src="" alt="细节放大视图">
+        <div class="viewer-tip">点击任意空白处返回展示墙</div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const currencyData = [
+            { id: "australia", name: "澳大利亚", note: "australia.png", coin: "australiac.jpg" },
+            { id: "brunei", name: "汶莱", note: "brunei.png", coin: "bruneic.png" },
+            { id: "cambodia", name: "柬埔寨", note: "cambodia.png", coin: "cambodiac.png" },
+            { id: "china", name: "中国", note: "china.png", coin: "chinac.png" },
+            { id: "indonesia", name: "印尼", note: "indonesia.png", coin: "indonesiac.png" },
+            { id: "japan", name: "日本", note: "japan.png", coin: "japan.png" },
+            { id: "laos", name: "老挝", note: "laos.png", coin: "laosc.png" },
+            { id: "malaysia", name: "马来西亚", note: "malaysia.png", coin: "malaysiac.png" },
+            { id: "myanmar", name: "缅甸", note: "myanmar.png", coin: "myanmarc.png" },
+            { id: "philippines", name: "菲律宾", note: "philippines.png", coin: "philippinesc.jpg" },
+            { id: "singapore", name: "新加坡", note: "singapore.png", coin: "singaporec.png" },
+            { id: "thailand", name: "泰国", note: "thailand.png", coin: "thailandc.png" },
+            { id: "uk", name: "英国", note: "uk.png", coin: "ukc.png" },
+            { id: "us", name: "美国", note: "us.png", coin: "usc.png" },
+            { id: "vietnam", name: "越南", note: "vietnam.png", coin: "vietnamc.jpg" }
+        ];
+
+        // 核心语音控制：100% 锁死普通话发音
+        function speakText(text, callback) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // 斩断之前的发音节奏
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                utterance.lang = 'zh-CN'; // ⚠️【核心修改】强制调用中文普通话引擎
+                utterance.rate = 0.85;    // 语速适中，更利于大屏授课
+                
+                if (callback) {
+                    utterance.onend = callback;
+                    utterance.onerror = callback;
+                }
+                window.speechSynthesis.speak(utterance);
+            } else if (callback) {
+                callback();
+            }
+        }
+
+        // 带动态闪烁效果的语音启动
+        function speakTextWithAnim(text, btnElement) {
+            if (!btnElement) return;
+            btnElement.classList.add('speaking');
+            speakText(text, () => {
+                btnElement.classList.remove('speaking');
+            });
+        }
+
+        // 多触点优化绑定
+        function bindSmartClick(element, callback) {
+            element.addEventListener('touchend', function(e) {
+                e.preventDefault();
+                callback(e);
+            }, { passive: false });
+            element.addEventListener('click', callback);
+        }
+
+        // ==================== TAB 切换 ====================
+        const tabAlbumBtn = document.getElementById('btn-album-tab');
+        const tabGameBtn = document.getElementById('btn-game-tab');
+        const albumTab = document.getElementById('album-tab');
+        const gameTab = document.getElementById('game-tab');
+
+        bindSmartClick(tabAlbumBtn, function() {
+            tabGameBtn.classList.remove('active'); tabAlbumBtn.classList.add('active');
+            gameTab.classList.remove('active'); albumTab.classList.add('active');
+        });
+
+        bindSmartClick(tabGameBtn, function() {
+            tabAlbumBtn.classList.remove('active'); tabGameBtn.classList.add('active');
+            albumTab.classList.remove('active'); gameTab.classList.add('active');
+            startNewRound();
+        });
+
+        // ==================== 翻页滑动 ====================
+        const wrapper = document.getElementById('sliderWrapper');
+        let currentSlide = 0;
+        const totalSlides = 16; 
+
+        bindSmartClick(document.getElementById('nextBtn'), function() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+            }
+        });
+
+        bindSmartClick(document.getElementById('prevBtn'), function() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+            }
+        });
+
+        // ==================== 图片放大及中文发音 ====================
+        const viewerOverlay = document.getElementById('viewerOverlay');
+        const viewerImg = document.getElementById('viewerImg');
+        const albumImages = document.querySelectorAll('.slide .currency-img');
+
+        albumImages.forEach(img => {
+            bindSmartClick(img, function() {
+                viewerImg.src = img.src;
+                viewerOverlay.style.display = 'flex';
+                
+                const parentSlide = img.closest('.slide');
+                if (parentSlide) {
+                    const cname = parentSlide.dataset.cname;
+                    speakText(cname); // ⚠️【核心修改】只读当前的纯中文国家标题
+                }
+            });
+        });
+
+        bindSmartClick(viewerOverlay, function() {
+            viewerOverlay.style.display = 'none';
+            viewerImg.src = '';
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        });
+
+        // ==================== 匹配游戏核心业务 ====================
+        let selectedNote = null; let selectedName = null; let selectedCoin = null;
+        let successMatches = 0;
+
+        function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+        function startNewRound() {
+            successMatches = 0;
+            selectedNote = null; selectedName = null; selectedCoin = null;
+            document.getElementById('matchCount').innerText = "0";
+            document.getElementById('nextRoundBtn').style.display = 'none';
+
+            const shuffledCountries = shuffle([...currencyData]);
+            const roundData = shuffledCountries.slice(0, 3);
+
+            // 纸币栏
+            const notes = roundData.map(item => ({ 
+                id: item.id, 
+                content: `<img src="${item.note}" draggable="false"><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('${item.name}纸币', this)">🔊</button>` 
+            }));
+            // 国家名称栏
+            const names = roundData.map(item => ({ 
+                id: item.id, 
+                content: `<div class="name-box"><span class="text-label">${item.name}</span><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('${item.name}', this)">🔊</button></div>` 
+            }));
+            // 硬币栏
+            const coins = roundData.map(item => ({ 
+                id: item.id, 
+                content: `<img class="coin-style" src="${item.coin}" draggable="false"><button class="audio-btn" onclick="event.stopPropagation(); speakTextWithAnim('${item.name}硬币', this)">🔊</button>` 
+            }));
+
+            renderColumn('noteColumn', shuffle(notes), 'note');
+            renderColumn('nameColumn', shuffle(names), 'name');
+            renderColumn('coinColumn', shuffle(coins), 'coin');
+        }
+
+        function renderColumn(columnId, items, type) {
+            const container = document.getElementById(columnId);
+            container.innerHTML = '';
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'game-item';
+                div.dataset.id = item.id;
+                div.dataset.type = type;
+                div.innerHTML = item.content;
+                bindSmartClick(div, handleItemClick);
+                container.appendChild(div);
+            });
+        }
+
+        function handleItemClick(e) {
+            const target = e.currentTarget;
+            if(target.classList.contains('matched')) return;
+
+            const type = target.dataset.type;
+            const parent = target.parentElement;
+            
+            parent.querySelectorAll('.game-item').forEach(el => el.classList.remove('selected'));
+
+            if (type === 'note') {
+                if (selectedNote === target) { selectedNote = null; } 
+                else { selectedNote = target; target.classList.add('selected'); }
+            } else if (type === 'name') {
+                if (selectedName === target) { selectedName = null; } 
+                else { selectedName = target; target.classList.add('selected'); }
+            } else if (type === 'coin') {
+                if (selectedCoin === target) { selectedCoin = null; } 
+                else { selectedCoin = target; target.classList.add('selected'); }
+            }
+
+            if (selectedNote && selectedName && selectedCoin) {
+                const id1 = selectedNote.dataset.id;
+                const id2 = selectedName.dataset.id;
+                const id3 = selectedCoin.dataset.id;
+
+                if (id1 === id2 && id2 === id3) {
+                    selectedNote.className = 'game-item matched';
+                    selectedName.className = 'game-item matched';
+                    selectedCoin.className = 'game-item matched';
+
+                    successMatches++;
+                    document.getElementById('matchCount').innerText = successMatches;
+                    
+                    const countryMatchedName = selectedName.querySelector('.text-label').innerText;
+                    selectedNote = null; selectedName = null; selectedCoin = null;
+
+                    if (successMatches === 3) {
+                        document.getElementById('nextRoundBtn').style.display = 'block';
+                        setTimeout(() => { speakText("太棒了！全对啦，顺利通关！"); }, 300);
+                    } else {
+                        setTimeout(() => { speakText(`配对成功！这是${countryMatchedName}货币。`); }, 300);
+                    }
+                } else {
+                    const n = selectedNote; const na = selectedName; const c = selectedCoin;
+                    n.style.borderColor = '#ff4d4d'; na.style.borderColor = '#ff4d4d'; c.style.borderColor = '#ff4d4d';
+                    
+                    speakText("不对哦。");
+
+                    setTimeout(() => {
+                        n.classList.remove('selected'); na.classList.remove('selected'); c.classList.remove('selected');
+                        if(!n.classList.contains('matched')) n.style.borderColor = '#444';
+                        if(!na.classList.contains('matched')) na.style.borderColor = '#444';
+                        if(!c.classList.contains('matched')) c.style.borderColor = '#444';
+                    }, 600);
+
+                    selectedNote = null; selectedName = null; selectedCoin = null;
+                }
+            }
+        }
+
+        bindSmartClick(document.getElementById('nextRoundBtn'), startNewRound);
+    </script>
+</body>
+</html>
